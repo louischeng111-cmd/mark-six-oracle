@@ -69,11 +69,11 @@ export const WUXING_CONTROLS = { 木: '土', 土: '水', 水: '火', 火: '金',
 export const WUXING_CONTROLLED_BY = { 土: '木', 水: '土', 火: '水', 金: '火', 木: '金' };
 
 export const WUXING_COLORS = {
-  金: '#E5C158',
-  木: '#2ECC71',
-  水: '#3B82F6',
-  火: '#EF4444',
-  土: '#C89B63',
+  金: '#E2E8F0',
+  木: '#34D399',
+  水: '#60A5FA',
+  火: '#FB7185',
+  土: '#FB923C',
 };
 
 // 動態計算香港六合彩生肖（1號為當年生肖，順序倒推）
@@ -89,11 +89,11 @@ export const FLYING_STARS = {
   2: { num: 2, name: '二黑巨門', element: '土', nature: '凶', domain: '病符・宜靜不宜急', color: '#94A3B8' },
   3: { num: 3, name: '三碧祿存', element: '木', nature: '凶', domain: '是非・防衝動重注', color: '#34D399' },
   4: { num: 4, name: '四綠文曲', element: '木', nature: '吉', domain: '文昌・靈感・數理直覺', color: '#10B981' },
-  5: { num: 5, name: '五黃廉貞', element: '土', nature: '大凶', domain: '災煞・宜避其鋒', color: '#F59E0B' },
-  6: { num: 6, name: '六白武曲', element: '金', nature: '大吉', domain: '偏財・橫財・貴人提攜', color: '#E5C158' },
+  5: { num: 5, name: '五黃廉貞', element: '土', nature: '大凶', domain: '災煞・宜避其鋒', color: '#FB923C' },
+  6: { num: 6, name: '六白武曲', element: '金', nature: '大吉', domain: '偏財・橫財・貴人提攜', color: '#FDA4AF' },
   7: { num: 7, name: '七赤破軍', element: '金', nature: '平', domain: '破財防耗・以小博大', color: '#F87171' },
-  8: { num: 8, name: '八白左輔', element: '土', nature: '大吉', domain: '正財・穩健・財庫積聚', color: '#FBBF24' },
-  9: { num: 9, name: '九紫右弼', element: '火', nature: '大吉', domain: '九運當旺・喜慶・爆冷奇數', color: '#C084FC' },
+  8: { num: 8, name: '八白左輔', element: '土', nature: '大吉', domain: '正財・穩健・財庫積聚', color: '#FF6B81' },
+  9: { num: 9, name: '九紫右弼', element: '火', nature: '大吉', domain: '九運當旺・喜慶・爆冷奇數', color: '#E879F9' },
 };
 
 // 洛書九宮方位順序 (3x3 視覺排列：東南、正南、西南 / 正東、中宮、正西 / 東北、正北、西北)

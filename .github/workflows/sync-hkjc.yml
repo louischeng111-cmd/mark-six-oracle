@@ -1,0 +1,37 @@
+name: Auto Sync HKJC Mark Six Draws
+
+on:
+  schedule:
+    # 香港六合彩逢星期二、四、六 21:30 HKT (13:30 UTC) 攪珠，於 22:15 HKT (14:15 UTC) 自動補庫
+    - cron: '15 14 * * 2,4,6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-hkjc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync latest official HKJC Mark Six draws
+        run: node scripts/sync-once.mjs
+
+      - name: Commit and push updated dataset if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/hkjc-draws.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): auto-sync latest official HKJC Mark Six draw"
+            git push
+          else
+            echo "No new HKJC draw changes to commit."
+          fi

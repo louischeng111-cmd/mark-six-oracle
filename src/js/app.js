@@ -36,8 +36,51 @@ import {
   computeFundMetrics,
   backtestPortfolioOnHistory,
   exportFundLedgerCSV,
+  encodeFundBackupCode,
+  decodeFundBackupCode,
   TIER_NAMES,
 } from './fund.js';
+
+// 個人偏好設定持久化（生辰八字、紫微性別、六維權重、第五頁極簡投注設定）
+const PREFS_STORAGE_KEY = 'tianjisuan_user_prefs_v1';
+
+function loadUserPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUserPrefs() {
+  try {
+    localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({
+        birthDate: state.birthDate,
+        birthHour: state.birthHour,
+        gender: state.gender,
+        weights: state.weights,
+        strategyMode: state.strategyMode,
+        unitCost: state.unitCost,
+        jackpotMillions: state.jackpotMillions,
+        ultimate: {
+          mode: state.ultimate.mode,
+          unitCost: state.ultimate.unitCost,
+          singleCount: state.ultimate.singleCount,
+          multipleSize: state.ultimate.multipleSize,
+          bankerCount: state.ultimate.bankerCount,
+          legCount: state.ultimate.legCount,
+        },
+      })
+    );
+  } catch {
+    // ignore quota errors
+  }
+}
+
+const savedPrefs = loadUserPrefs();
 
 // 應用全域狀態
 const state = {
@@ -46,16 +89,16 @@ const state = {
   // 起盤時間基準：'now' = 當時我的即時時間起所有盤；'draw' = 目標攪珠日 21:30 亥時
   chartClockMode: 'now',
   chartTimestamp: new Date(),
-  birthDate: '1990-06-15',
-  birthHour: 6,
-  gender: 'male',
+  birthDate: savedPrefs.birthDate || '1990-06-15',
+  birthHour: Number.isInteger(savedPrefs.birthHour) ? savedPrefs.birthHour : 6,
+  gender: savedPrefs.gender || 'male',
   heatmapMode: 'count',
   drawSearch: '',
   drawsVisibleLimit: 50,
-  weights: { ...PRESET_WEIGHTS.balanced },
+  weights: { ...PRESET_WEIGHTS.balanced, ...(savedPrefs.weights || {}) },
   // 模組四參數
-  strategyMode: 'wheel',
-  unitCost: 10,
+  strategyMode: savedPrefs.strategyMode || 'wheel',
+  unitCost: savedPrefs.unitCost || 10,
   strategyParams: {
     singlesCount: 5,
     multipleSize: 8,
@@ -64,17 +107,17 @@ const state = {
     wheelSize: 10,
     wheelMaxTickets: 14,
   },
-  jackpotMillions: 18,
+  jackpotMillions: savedPrefs.jackpotMillions || 18,
   // 模組五（伍・綜合極簡投注）自由參數
   ultimate: {
-    mode: 'banker', // 'single' | 'multiple' | 'banker'
-    unitCost: 10,
-    singleCount: 1, // 預設極簡 1 注
-    multipleSize: 8, // 自由揀 7..15 字
-    bankerCount: 5, // 預設示範 5 膽拖 10 腳，完全支援 1..5 膽
-    legCount: 10,
+    mode: savedPrefs.ultimate?.mode || 'banker',
+    unitCost: savedPrefs.ultimate?.unitCost || 10,
+    singleCount: savedPrefs.ultimate?.singleCount || 1,
+    multipleSize: savedPrefs.ultimate?.multipleSize || 8,
+    bankerCount: savedPrefs.ultimate?.bankerCount || 5,
+    legCount: savedPrefs.ultimate?.legCount || 10,
     pickerOpen: false,
-    pickerTarget: 'banker', // 'banker' | 'leg' (膽拖模式下微調目標)
+    pickerTarget: 'banker',
     customBankers: null,
     customLegs: null,
     customPool: null,
@@ -262,13 +305,13 @@ function renderStatsTab() {
   $('#hot-cold-pairs-wrap').innerHTML = `
     <div style="margin-bottom:16px">
       <div class="sub-heading">熱門高頻號（正選最常攪出）</div>
-      <div class="ball-row">
+      <div class="hot-cold-grid">
         ${stats.hotBalls.map((b) => `<div style="text-align:center">${ballHTML(b.number)}<div class="matrix-meta mono">${b.mainCount}次</div></div>`).join('')}
       </div>
     </div>
     <div style="margin-bottom:16px">
       <div class="sub-heading">長遺漏冷門「盲門」號</div>
-      <div class="ball-row">
+      <div class="hot-cold-grid">
         ${stats.coldBalls.map((b) => `<div style="text-align:center">${ballHTML(b.number)}<div class="matrix-meta mono">遺${b.currentGap}期</div></div>`).join('')}
       </div>
     </div>
@@ -396,17 +439,22 @@ function renderMetaphysicsTab() {
   $('#qimen-grid').innerHTML = qm.palaces
     .map((p) => {
       const gateCls = p.isAuspicious ? 'good' : ['死門', '驚門'].includes(p.gate) ? 'bad' : '';
+      const badge = p.isWealthGate
+        ? '<span class="inline-pill">生門財位</span>'
+        : p.isAuspicious
+        ? '<span class="inline-pill green">吉門</span>'
+        : '';
       return `
         <div class="qm-cell ${p.isWealthGate ? 'qm-wealth' : p.isAuspicious ? 'qm-auspicious' : ''}">
-          ${p.isWealthGate ? '<span class="wealth-pill">生門財位</span>' : p.isAuspicious ? '<span class="wealth-pill" style="background:#22A06B;color:#fff">吉門</span>' : ''}
           <div class="qm-row-top">
-            <span>${p.dir}（${p.trigram}${p.palaceNum}）</span>
+            <span>${p.dir}·${p.trigram}${p.palaceNum}</span>
             <span class="qm-deity">${p.deity}</span>
           </div>
+          ${badge}
           <div class="qm-row-mid">
             <div>
               <div class="qm-gate ${gateCls}">${p.gate}</div>
-              <div style="font-size:0.78rem;color:var(--text-secondary)">${p.heavenStar}</div>
+              <div style="font-size:0.76rem;color:var(--text-secondary)">${p.heavenStar}</div>
             </div>
             <div class="qm-stems" title="上為天盤干，下為地盤干">
               <span class="heaven">天 ${p.heavenStem}</span>
@@ -414,8 +462,8 @@ function renderMetaphysicsTab() {
             </div>
           </div>
           <div class="qm-row-bot">
-            <span>${p.tags.slice(0, 2).join(' · ') || `${p.element}行`}</span>
-            <span class="mono" style="color:var(--gold-bright);font-weight:700">${p.score}分</span>
+            <span>${p.tags.slice(0, 1).join('') || `${p.element}行`}</span>
+            <span class="loshu-score" style="color:var(--gold-bright)">${p.score}分</span>
           </div>
         </div>
       `;
@@ -424,17 +472,17 @@ function renderMetaphysicsTab() {
 
   $('#qimen-summary').textContent = qm.summary;
 
-  // 2. 洛書九宮飛星盤
+  // 2. 洛書九宮飛星盤（行內徽章零重疊，分數永不斷行）
   $('#draw-gz-badge').textContent = `${fs.pillars.year.text}年 ${fs.pillars.day.text}日（${fs.isYangDun ? '陽遁順飛' : '陰遁逆飛'}）`;
   $('#loshu-grid').innerHTML = fs.palaces
     .map(
       (p) => `
       <div class="loshu-cell ${p.isWealthPalace ? 'wealth-cell' : ''}">
-        ${p.isWealthPalace ? '<span class="wealth-pill">旺財宮</span>' : ''}
         <div class="loshu-top">
-          <span>${p.dir}（${p.trigram}宮）</span>
-          <span class="mono">${p.score}分</span>
+          <span>${p.dir}·${p.trigram}宮</span>
+          <span class="loshu-score">${p.score}分</span>
         </div>
+        ${p.isWealthPalace ? '<span class="inline-pill">旺財宮</span>' : ''}
         <div class="loshu-stars" style="color:${p.annualStar.color}">年：${p.annualStar.name}</div>
         <div class="loshu-stars" style="color:${p.dailyStar.color}">日：${p.dailyStar.name}</div>
         <div class="loshu-sub">${p.dailyStar.domain}</div>
@@ -525,7 +573,7 @@ function renderPredictorTab() {
       <div class="rank-row" data-ball="${item.number}">
         <div class="rank-pos ${idx < 3 ? 'top3' : ''}">#${idx + 1}</div>
         ${ballHTML(item.number, { clickable: false })}
-        <div>
+        <div class="rank-main">
           <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);gap:6px;flex-wrap:wrap">
             <span>${item.zodiac} · ${item.element}行 · ${item.qimenNote.split('（')[0]}</span>
             <span class="mono">數理 ${item.mathScore} / 玄學三式 ${item.metaScore}</span>
@@ -1201,6 +1249,7 @@ function bindUltimateDynamicListeners() {
         const maxL = 49 - ultimate.bankerCount;
         ultimate.legCount = Math.max(minL, Math.min(maxL, ultimate.legCount + delta));
       }
+      saveUserPrefs();
       renderUltimateTab();
     });
   });
@@ -1214,6 +1263,7 @@ function bindUltimateDynamicListeners() {
       ultimate.customLegs = null;
       ultimate.customPool = null;
       fn(Number(el.value));
+      saveUserPrefs();
       renderUltimateTab();
     });
   };
@@ -1238,6 +1288,7 @@ function bindUltimateDynamicListeners() {
         ultimate.bankerCount = Number(chip.dataset.qb);
         ultimate.legCount = Number(chip.dataset.ql);
       }
+      saveUserPrefs();
       renderUltimateTab();
     });
   });
@@ -1523,7 +1574,7 @@ function renderFundTab() {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">投資期數與中獎勝率</div>
-      <div class="kpi-value">${metrics.settledCount} 已結 / ${metrics.pendingCount} 待開</div>
+      <div class="kpi-value">${metrics.settledCount} 已結｜${metrics.pendingCount} 待開</div>
       <div class="kpi-sub">中獎期數率 ${metrics.hitRatePct}% · 淨賺期數率 ${metrics.profitRatePct}%</div>
     </div>
   `;
@@ -1700,9 +1751,9 @@ function renderBacktestOutput() {
         <div class="kpi-sub">${bt.strategyTitle}（每期 HK$${bt.costPerDraw.toLocaleString()}）</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">累計總投入 vs 總派彩</div>
-        <div class="kpi-value">HK$${bt.totalPayout.toLocaleString()}</div>
-        <div class="kpi-sub">累計成本 HK$${bt.totalCost.toLocaleString()}</div>
+        <div class="kpi-label">回測總派彩（vs 總投入）</div>
+        <div class="kpi-value">派彩 HK$${bt.totalPayout.toLocaleString()}</div>
+        <div class="kpi-sub">累計總投入成本：<strong class="mono">HK$${bt.totalCost.toLocaleString()}</strong></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">回測淨賺蝕 / ROI</div>
@@ -1723,6 +1774,18 @@ function renderBacktestOutput() {
 function initEventListeners() {
   $('#global-draw-date').value = state.drawDate;
   $('#new-draw-date').value = state.drawDate;
+
+  // 還原已保存之個人生辰、頭獎彩池與策略玩法 UI 狀態
+  $('#birth-date').value = state.birthDate;
+  $('#birth-hour').value = String(state.birthHour);
+  $('#birth-gender').value = state.gender;
+  $('#jackpot-input').value = String(state.jackpotMillions);
+
+  $$('#strategy-mode-tabs .strat-card').forEach((c) => c.classList.toggle('active', c.dataset.strategy === state.strategyMode));
+  $$('#unit-cost-switch .seg-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.unit) === state.unitCost));
+  $$('#ult-mode-switch .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.ultimate.mode));
+  $$('#ult-unit-switch .seg-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.unit) === state.ultimate.unitCost));
+  $('#btn-toggle-ult-picker').classList.toggle('hidden', state.ultimate.mode === 'single');
 
   // 切換六個主分頁（同步電腦頁頂導覽列與手機底部 App 導覽列）
   const switchTab = (target) => {
@@ -1808,14 +1871,15 @@ function initEventListeners() {
     showToast('已匯出 CSV 歷史數據檔');
   });
 
-  // 命理重新排盤
+  // 命理重新排盤（自動記憶生辰資料）
   $('#btn-recalc-destiny').addEventListener('click', () => {
     const bd = $('#birth-date').value;
     if (bd) state.birthDate = bd;
     state.birthHour = Number($('#birth-hour').value);
     state.gender = $('#birth-gender').value;
+    saveUserPrefs();
     renderAll();
-    showToast('風水、紫微斗數與奇門遁甲已重新排盤並更新綜合投注');
+    showToast('風水、紫微斗數與奇門遁甲已重新排盤並自動儲存個人設定');
   });
 
   // 預測權重預設
@@ -1824,6 +1888,7 @@ function initEventListeners() {
       const preset = PRESET_WEIGHTS[btn.dataset.preset];
       if (!preset) return;
       state.weights = { ...preset };
+      saveUserPrefs();
       $$('#weight-presets button').forEach((b) => {
         b.classList.toggle('btn-gold-outline', b === btn);
         b.classList.toggle('active', b === btn);
@@ -1847,6 +1912,7 @@ function initEventListeners() {
   for (const key of ['bayesian', 'overdue', 'cooccurrence', 'fengshui', 'ziwei', 'qimen']) {
     $(`#w-${key}`).addEventListener('input', (e) => {
       state.weights[key] = Number(e.target.value);
+      saveUserPrefs();
       state.predictions = computePredictions({
         stats: state.stats,
         drawFengShui: state.drawFengShui,
@@ -1872,6 +1938,7 @@ function initEventListeners() {
   $$('#strategy-mode-tabs .strat-card').forEach((card) => {
     card.addEventListener('click', () => {
       state.strategyMode = card.dataset.strategy;
+      saveUserPrefs();
       $$('#strategy-mode-tabs .strat-card').forEach((c) => c.classList.toggle('active', c === card));
       renderStrategyTab();
     });
@@ -1880,6 +1947,7 @@ function initEventListeners() {
   $$('#unit-cost-switch .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.unitCost = Number(btn.dataset.unit);
+      saveUserPrefs();
       $$('#unit-cost-switch .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
       renderStrategyTab();
     });
@@ -1887,6 +1955,7 @@ function initEventListeners() {
 
   $('#jackpot-input').addEventListener('input', (e) => {
     state.jackpotMillions = Math.max(8, Math.min(300, Number(e.target.value) || 8));
+    saveUserPrefs();
     renderActuarialSection(state.currentStrategyResult?.totalUnits || 1);
   });
 
@@ -1898,6 +1967,7 @@ function initEventListeners() {
     btn.addEventListener('click', () => {
       state.ultimate.mode = btn.dataset.mode;
       state.ultimate.pickerOpen = false;
+      saveUserPrefs();
       $$('#ult-mode-switch .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
       $('#btn-toggle-ult-picker').classList.toggle('hidden', state.ultimate.mode === 'single');
       renderUltimateTab();
@@ -1907,6 +1977,7 @@ function initEventListeners() {
   $$('#ult-unit-switch .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.ultimate.unitCost = Number(btn.dataset.unit);
+      saveUserPrefs();
       $$('#ult-unit-switch .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
       renderUltimateTab();
     });
@@ -2048,25 +2119,118 @@ function initEventListeners() {
     }
   });
 
-  // 關閉彈窗
+  // 投資基金跨裝置同步碼彈窗
+  $('#btn-fund-sync-modal')?.addEventListener('click', () => {
+    $('#fund-export-code').value = encodeFundBackupCode(state.fund);
+    $('#fund-import-code').value = '';
+    $('#fund-sync-feedback').textContent = '';
+    $('#fund-sync-modal').classList.remove('hidden');
+  });
+
+  $('#btn-copy-fund-code')?.addEventListener('click', async () => {
+    const code = $('#fund-export-code').value;
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast('已複製基金同步碼，可貼上至另一部裝置還原！');
+    } catch {
+      $('#fund-export-code').select();
+      showToast('請手動複製同步碼');
+    }
+  });
+
+  $('#btn-apply-fund-code')?.addEventListener('click', () => {
+    const raw = $('#fund-import-code').value;
+    const res = decodeFundBackupCode(raw);
+    const fb = $('#fund-sync-feedback');
+    if (!res.ok) {
+      fb.className = 'form-feedback err';
+      fb.textContent = res.error;
+      return;
+    }
+    state.fund = res.fundState;
+    saveFundState(state.fund);
+    renderFundTab();
+    fb.className = 'form-feedback ok';
+    fb.textContent = `還原成功！已載入本金 HK$${state.fund.initialCapital.toLocaleString()} 與 ${state.fund.entries.length} 筆基金紀錄。`;
+    showToast('投資基金同步碼還原成功！');
+  });
+
+  // 關閉彈窗（含 Escape 鍵盤支援）
   const closeModals = () => {
     $('#ball-modal').classList.add('hidden');
     $('#data-modal').classList.add('hidden');
     $('#mobile-modal')?.classList.add('hidden');
+    $('#fund-sync-modal')?.classList.add('hidden');
   };
   $('#close-ball-modal').addEventListener('click', closeModals);
   $('#close-data-modal').addEventListener('click', closeModals);
   $('#close-mobile-modal')?.addEventListener('click', closeModals);
+  $('#close-fund-sync-modal')?.addEventListener('click', closeModals);
   $$('.modal-backdrop').forEach((bg) => {
     bg.addEventListener('click', (e) => {
       if (e.target === bg) closeModals();
     });
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModals();
+  });
 
-  // 開啟「📱 手機開啟與安裝指南」彈窗
+  // 開啟「📱 手機開啟與安裝指南」彈窗（自動分辨雲端 HTTPS vs 本機區網模式）
   $('#btn-open-mobile-modal')?.addEventListener('click', async () => {
     $('#mobile-modal').classList.remove('hidden');
     const body = $('#mobile-modal-body');
+    const sub = $('#mobile-modal-subtitle');
+    const isCloud =
+      window.location.protocol === 'https:' &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+    if (isCloud) {
+      const liveUrl = window.location.origin + '/';
+      if (sub) sub.textContent = '已部署至雲端 HTTPS，手機無論用 5G 流動數據定 Wi-Fi 都可以 24 小時直接開啟！';
+      body.innerHTML = `
+        <div class="sub-heading">1. 你的永久雲端手機網址（5G / Wi-Fi 通用）</div>
+        <div class="lan-url-row">
+          <div>
+            <div class="matrix-meta">雲端公開網址（自動同步馬會最新開獎）</div>
+            <div class="lan-url-text">${liveUrl}</div>
+          </div>
+          <button type="button" class="btn btn-gold" data-copy-lan="${liveUrl}">複製網址</button>
+        </div>
+        <div class="modal-actions-row" style="margin-bottom:12px">
+          <button type="button" id="btn-native-share-url" class="btn btn-gold-outline">📤 傳送連結到手機 / WhatsApp</button>
+        </div>
+        <div class="divider"></div>
+        <div class="sub-heading">2. 加到手機主畫面變成獨立 App</div>
+        <div class="meta-chips-box" style="flex-direction:column">
+          <div class="meta-chip"><strong>iPhone (Safari)：</strong>打開上面網址 → 撳底部「分享 ⬆」→ 選「<strong>加入主畫面</strong>」→ 按「新增」。</div>
+          <div class="meta-chip"><strong>Android (Chrome)：</strong>打開上面網址 → 撳右上角「⋮」→ 選「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」。</div>
+        </div>
+      `;
+      $$('[data-copy-lan]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copyLan);
+            showToast(`已複製雲端網址：${btn.dataset.copyLan}`);
+          } catch {
+            showToast('請手動複製網址');
+          }
+        });
+      });
+      $('#btn-native-share-url')?.addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: '天機算・六合玄數', url: liveUrl });
+            return;
+          } catch {
+            // user cancelled
+          }
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent('天機算・六合玄數手機版：' + liveUrl)}`, '_blank', 'noopener');
+      });
+      return;
+    }
+
+    if (sub) sub.textContent = '只要手機同呢部電腦連住同一個 Wi-Fi，打開下方區網網址即可同步使用。';
     body.innerHTML = '<div class="card-desc">正在偵測本機 Wi-Fi 區網網址…</div>';
     try {
       const res = await fetch('/api/network-info', { cache: 'no-store' });
@@ -2098,7 +2262,7 @@ function initEventListeners() {
           <div class="meta-chip"><strong>Android (Chrome)：</strong>打開上面網址 → 撳右上角「⋮」→ 選「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」。</div>
         </div>
         <div class="divider"></div>
-        <div class="card-desc">💡 若手機開唔到網址，請於 Windows 防火牆允許 Node.js 透過「私人網絡 (Private)」連線 Port ${info.port || 4173}。</div>
+        <div class="card-desc">💡 若本機 Wi-Fi 手機連唔上，請於 Windows 防火牆允許 Node.js 透過「私人網絡 (Private)」連線 Port ${info.port || 4173}。</div>
       `;
 
       $$('[data-copy-lan]').forEach((btn) => {

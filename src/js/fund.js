@@ -350,3 +350,50 @@ export function exportFundLedgerCSV(entries) {
   });
   return [header, ...rows].join('\n');
 }
+
+// 產生跨裝置基金同步碼（電腦 ⇄ 手機免帳號備份／還原）
+export function encodeFundBackupCode(fundState) {
+  const payload = {
+    v: 1,
+    c: fundState.initialCapital,
+    p: fundState.payoutConfig,
+    e: fundState.entries,
+  };
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'TJSFUND1:' + btoa(bin);
+}
+
+// 解析並驗證跨裝置基金同步碼
+export function decodeFundBackupCode(rawCode) {
+  const trimmed = String(rawCode || '').trim();
+  if (!trimmed) return { ok: false, error: '同步碼唔可以留空' };
+  try {
+    let jsonStr = trimmed;
+    if (trimmed.startsWith('TJSFUND1:')) {
+      const b64 = trimmed.slice('TJSFUND1:'.length).replace(/\s+/g, '');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      jsonStr = new TextDecoder().decode(bytes);
+    }
+    const parsed = JSON.parse(jsonStr);
+    const capital = Number(parsed.c ?? parsed.initialCapital);
+    const entries = parsed.e ?? parsed.entries;
+    if (!Number.isFinite(capital) || capital < 0 || !Array.isArray(entries)) {
+      return { ok: false, error: '同步碼格式不正確，請確認已完整複製整段同步碼' };
+    }
+    return {
+      ok: true,
+      fundState: {
+        initialCapital: capital,
+        payoutConfig: { ...DEFAULT_PAYOUT_CONFIG, ...(parsed.p || parsed.payoutConfig || {}) },
+        entries,
+      },
+    };
+  } catch {
+    return { ok: false, error: '同步碼解析失敗，請檢查有冇漏貼首尾字元' };
+  }
+}

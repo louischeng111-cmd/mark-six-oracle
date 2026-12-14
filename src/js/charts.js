@@ -62,12 +62,12 @@ export function renderFrequencyChartSVG(stats) {
     .join('');
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" class="svg-chart" role="img" aria-label="1至49號歷史攪出頻率分佈圖">
+    <svg viewBox="0 0 ${width} ${height}" class="svg-chart svg-chart-wide" role="img" aria-label="1至49號歷史攪出頻率分佈圖">
       ${yGrid}
-      <rect x="${padL}" y="${yPlus1.toFixed(1)}" width="${chartW}" height="${Math.max(0, yMinus1 - yPlus1).toFixed(1)}" fill="rgba(212,175,55,0.08)"/>
-      <line x1="${padL}" y1="${yExp.toFixed(1)}" x2="${width - padR}" y2="${yExp.toFixed(1)}" stroke="#E5C158" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <line x1="${width - padR - 178}" y1="12" x2="${width - padR - 156}" y2="12" stroke="#E5C158" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <text x="${width - padR}" y="15" text-anchor="end" font-size="11" fill="#E5C158">理論期望 μ=${stats.expectedMain.toFixed(1)} (±1σ 帶)</text>
+      <rect x="${padL}" y="${yPlus1.toFixed(1)}" width="${chartW}" height="${Math.max(0, yMinus1 - yPlus1).toFixed(1)}" fill="rgba(244,63,94,0.09)"/>
+      <line x1="${padL}" y1="${yExp.toFixed(1)}" x2="${width - padR}" y2="${yExp.toFixed(1)}" stroke="#FB7185" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line x1="${width - padR - 178}" y1="12" x2="${width - padR - 156}" y2="12" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <text x="${width - padR}" y="15" text-anchor="end" font-size="11" fill="#FDA4AF">理論期望 μ=${stats.expectedMain.toFixed(1)} (±1σ 帶)</text>
       ${bars}
     </svg>
   `;
@@ -95,7 +95,7 @@ export function renderSumDistributionSVG(sumStats) {
       const y = padT + chartH - h;
       const isGoldenZone = b.min >= 110 && b.max <= 189;
       return `
-        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="${isGoldenZone ? '#D4AF37' : '#3B4D6B'}" opacity="${isGoldenZone ? '0.92' : '0.75'}"/>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="${isGoldenZone ? '#F43F5E' : '#3B4D6B'}" opacity="${isGoldenZone ? '0.92' : '0.75'}"/>
         <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E2E8F0" font-family="Plus Jakarta Sans, Noto Sans TC, sans-serif">${b.count}</text>
         <text x="${(x + barW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="9.5" fill="#94A3B8">${b.label}</text>
       `;
@@ -106,7 +106,7 @@ export function renderSumDistributionSVG(sumStats) {
     <svg viewBox="0 0 ${width} ${height}" class="svg-chart" role="img" aria-label="六合彩和值分佈直方圖">
       <line x1="${padL}" y1="${padT + chartH}" x2="${width - padR}" y2="${padT + chartH}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
       ${bars}
-      <text x="${width - padR}" y="14" text-anchor="end" font-size="10" fill="#E5C158">金色為黃金和值帶 (110–189) · 實際均值 ${sumStats.mean.toFixed(1)}</text>
+      <text x="${width - padR}" y="14" text-anchor="end" font-size="10" fill="#FDA4AF">紅色為黃金和值帶 (110–189) · 實際均值 ${sumStats.mean.toFixed(1)}</text>
     </svg>
   `;
 }
@@ -129,7 +129,7 @@ export function renderWuXingRadarSVG(wuXingPower, title = '五行能量場') {
   const rings = [0.33, 0.66, 1.0]
     .map((r) => {
       const pts = order.map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon points="${pts}" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1"/>`;
+      return `<polygon points="${pts}" fill="none" stroke="rgba(244,63,94,0.2)" stroke-width="1"/>`;
     })
     .join('');
 
@@ -166,7 +166,7 @@ export function renderWuXingRadarSVG(wuXingPower, title = '五行能量場') {
     <svg viewBox="0 0 ${size} ${size}" class="svg-radar" role="img" aria-label="${title}">
       ${rings}
       ${axes}
-      <polygon points="${dataPts}" fill="rgba(212,175,55,0.22)" stroke="#E5C158" stroke-width="2"/>
+      <polygon points="${dataPts}" fill="rgba(244,63,94,0.24)" stroke="#FB7185" stroke-width="2"/>
       ${dots}
     </svg>
   `;
@@ -223,6 +223,7 @@ export function renderZiWeiBoardHTML(destiny) {
             <div class="zw-center">
               <div class="zw-center-title">紫微斗數命盤</div>
               <div class="zw-center-bureau">${destiny.bureau.name} · 日主${destiny.dayMaster}（${destiny.isStrong ? '身強' : '身弱'}）</div>
+              ${destiny.exactLunar ? `<div class="zw-center-lunar">${destiny.exactLunar.text}（精準天文農曆）</div>` : ''}
               <div class="zw-center-pillars">
                 <span>年 ${destiny.pillars.year.text}</span>
                 <span>月 ${destiny.pillars.month.text}</span>
@@ -331,7 +332,7 @@ export function renderEquityCurveSVG(points, { baseline = null, labelPrefix = 'H
       ? sampled
           .map(
             (p, i) => `
-        <circle cx="${xScale(i).toFixed(1)}" cy="${yScale(p.balance).toFixed(1)}" r="3.5" fill="${p.netDelta > 0 ? '#22C55E' : p.netDelta < 0 ? '#F87171' : '#E5C158'}" stroke="#0B101B" stroke-width="1.5">
+        <circle cx="${xScale(i).toFixed(1)}" cy="${yScale(p.balance).toFixed(1)}" r="3.5" fill="${p.netDelta > 0 ? '#22C55E' : p.netDelta < 0 ? '#F87171' : '#FB7185'}" stroke="#0B101B" stroke-width="1.5">
           <title>${p.label}：淨值 ${labelPrefix}${p.balance.toLocaleString()}（單期 ${p.netDelta >= 0 ? '+' : ''}${p.netDelta.toLocaleString()}）</title>
         </circle>`
           )
@@ -351,8 +352,8 @@ export function renderEquityCurveSVG(points, { baseline = null, labelPrefix = 'H
         </linearGradient>
       </defs>
       ${gridLines}
-      <line x1="${padL}" y1="${yBase.toFixed(1)}" x2="${width - padR}" y2="${yBase.toFixed(1)}" stroke="#E5C158" stroke-width="1.2" stroke-dasharray="5 4"/>
-      <text x="${width - padR}" y="15" text-anchor="end" font-size="11" fill="#E5C158">本金基準線：${labelPrefix}${Math.round(baseVal).toLocaleString()} · 最新淨值：${labelPrefix}${Math.round(lastVal).toLocaleString()}</text>
+      <line x1="${padL}" y1="${yBase.toFixed(1)}" x2="${width - padR}" y2="${yBase.toFixed(1)}" stroke="#FB7185" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <text x="${width - padR}" y="15" text-anchor="end" font-size="11" fill="#FDA4AF">本金基準線：${labelPrefix}${Math.round(baseVal).toLocaleString()} · 最新淨值：${labelPrefix}${Math.round(lastVal).toLocaleString()}</text>
       <path d="${areaPath}" fill="url(#${fillGradId})"/>
       <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${lineCoords.join(' ')}"/>
       ${dots}

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>天機算・六合玄數｜精算統計 × 風水紫微 × 奇門遁甲</title>
   <meta name="description" content="結合數學統計、精算期望值、九宮飛星風水、紫微斗數與奇門遁甲的香港六合彩多維分析與極簡投注策略平台。" />
-  <meta name="theme-color" content="#090D16" />
+  <meta name="theme-color" content="#E11D48" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="天機算" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B101B'/%3E%3Ccircle cx='90' cy='90' r='66' fill='none' stroke='%23D4AF37' stroke-width='6'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-size='70' fill='%23E5C158' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2312090D'/%3E%3Ccircle cx='90' cy='90' r='66' fill='none' stroke='%23F43F5E' stroke-width='6'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-size='70' fill='%23FF6B81' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,7 +111,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">1–49 號歷史正選攪出頻率分佈</h2>
-            <p class="card-desc">金色虛線為理論均勻期望值 μ，陰影帶為 ±1 標準差常態區間</p>
+            <p class="card-desc">紅線為理論均勻期望值 μ，陰影帶為 ±1 標準差常態區間</p>
           </div>
           <div class="legend-row">
             <span class="legend-dot red">紅波(17)</span>
@@ -119,7 +119,8 @@
             <span class="legend-dot green">綠波(16)</span>
           </div>
         </div>
-        <div id="freq-chart-wrap" class="chart-wrap"></div>
+        <div class="mobile-scroll-hint">← 左右滑動查看全部 1–49 號清晰柱狀圖 →</div>
+        <div id="freq-chart-wrap" class="chart-wrap chart-scroll-x"></div>
       </div>
 
       <div class="two-col">
@@ -156,6 +157,7 @@
             <button id="btn-export-csv" type="button" class="btn btn-subtle">匯出 CSV</button>
           </div>
         </div>
+        <div class="mobile-scroll-hint">← 表格可左右滑動檢視和值、單雙與大小 →</div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -266,7 +268,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">個人紫微斗數十二宮財運命盤</h2>
-            <p class="card-desc">金色邊框標示「命宮、財帛、福德、遷移」財運三方四正，含本命及攪珠日四化飛星</p>
+            <p class="card-desc">紅框標示「命宮、財帛、福德、遷移」財運三方四正，採用精準天文中國農曆排盤與本命／流日四化</p>
           </div>
         </div>
         <div class="ziwei-layout">
@@ -419,6 +421,7 @@
           </label>
         </div>
         <div id="actuarial-summary-grid" class="kpi-grid"></div>
+        <div class="mobile-scroll-hint">← 表格可左右滑動查看估算派彩與期望值 →</div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -518,7 +521,8 @@
             <input type="number" id="fund-capital-input" min="0" step="500" value="10000" class="num-mini" style="width:82px" />
           </label>
           <button id="btn-fund-quick-deposit" type="button" class="btn btn-gold">＋ 存入第五頁當前組合</button>
-          <button id="btn-fund-export-csv" type="button" class="btn btn-subtle">匯出帳本 CSV</button>
+          <button id="btn-fund-sync-modal" type="button" class="btn btn-gold-outline">🔄 跨裝置同步碼</button>
+          <button id="btn-fund-export-csv" type="button" class="btn btn-subtle">匯出 CSV</button>
         </div>
       </div>
 
@@ -530,7 +534,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">基金淨值（NAV）走勢曲線</h2>
-            <p class="card-desc">追蹤初始本金與每期已結算輸贏賺蝕變化（金色虛線為本金損益平衡線）</p>
+            <p class="card-desc">追蹤初始本金與每期已結算輸贏賺蝕變化（紅虛線為本金損益平衡線）</p>
           </div>
           <button id="btn-fund-clear-all" type="button" class="btn btn-danger-outline">清空基金紀錄</button>
         </div>
@@ -649,10 +653,22 @@
       <div class="modal-section">
         <h3 class="sub-heading">手動新增單期攪珠結果</h3>
         <form id="add-draw-form" class="add-draw-grid">
-          <input type="text" id="new-draw-id" class="input-field" placeholder="期數 (例 26/128)" />
-          <input type="date" id="new-draw-date" class="input-field" required />
-          <input type="text" id="new-draw-nums" class="input-field" placeholder="6 個正選號，逗號或空格分隔 (例 4 11 19 28 36 45)" required />
-          <input type="number" id="new-draw-extra" class="input-field" min="1" max="49" placeholder="特別號 (1-49)" required />
+          <label class="form-group">
+            <span>期數（可留空）</span>
+            <input type="text" id="new-draw-id" class="input-field" placeholder="例：26/132" />
+          </label>
+          <label class="form-group">
+            <span>攪珠日期</span>
+            <input type="date" id="new-draw-date" class="input-field" required />
+          </label>
+          <label class="form-group">
+            <span>6 個正選號（空格或逗號分隔）</span>
+            <input type="text" id="new-draw-nums" class="input-field" placeholder="例：4 11 19 28 36 45" required />
+          </label>
+          <label class="form-group">
+            <span>特別號碼 (1–49)</span>
+            <input type="number" id="new-draw-extra" class="input-field" min="1" max="49" placeholder="例：46" required />
+          </label>
           <button type="submit" class="btn btn-gold">加入數據庫</button>
         </form>
         <div id="add-draw-feedback" class="form-feedback"></div>
@@ -705,8 +721,32 @@
     <div class="modal-box">
       <button class="modal-close" id="close-mobile-modal" aria-label="關閉">✕</button>
       <h2 id="mobile-modal-title" class="card-title">📱 手機開啟與安裝成 App 指南</h2>
-      <p class="card-desc">只要手機同呢部電腦連住同一個 Wi-Fi，打開下方網址即可同步使用所有功能（含馬會自動更新）。</p>
+      <p id="mobile-modal-subtitle" class="card-desc">於手機瀏覽器打開下方網址，並加入主畫面即可隨時當獨立 App 使用。</p>
       <div id="mobile-modal-body" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- 投資基金跨裝置同步碼彈窗 -->
+  <div id="fund-sync-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fund-sync-title">
+    <div class="modal-box">
+      <button class="modal-close" id="close-fund-sync-modal" aria-label="關閉">✕</button>
+      <h2 id="fund-sync-title" class="card-title">🔄 投資基金跨裝置同步碼（電腦 ⇄ 手機）</h2>
+      <p class="card-desc">無需註冊帳號即可將本金與全部每期組合紀錄由電腦備份到手機，或由手機還原到電腦。</p>
+      <div class="modal-section" style="margin-top:14px">
+        <h3 class="sub-heading">匯出本機基金同步碼</h3>
+        <textarea id="fund-export-code" class="input-field textarea" rows="3" readonly></textarea>
+        <div class="modal-actions-row">
+          <button id="btn-copy-fund-code" type="button" class="btn btn-gold">一鍵複製同步碼</button>
+        </div>
+      </div>
+      <div class="modal-section">
+        <h3 class="sub-heading">貼上同步碼還原帳本</h3>
+        <textarea id="fund-import-code" class="input-field textarea" rows="3" placeholder="貼上 TJSFUND1:... 同步碼"></textarea>
+        <div class="modal-actions-row">
+          <button id="btn-apply-fund-code" type="button" class="btn btn-gold-outline">還原並覆寫基金帳本</button>
+        </div>
+        <div id="fund-sync-feedback" class="form-feedback"></div>
+      </div>
     </div>
   </div>
 

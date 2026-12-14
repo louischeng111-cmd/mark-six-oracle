@@ -18,6 +18,44 @@ import {
   getBallFlyingStar,
 } from './constants.js';
 
+// 精準中國農曆換算（採用瀏覽器／Node 內置天文農曆曆法，零外部依賴，支援閏月）
+const LUNAR_DAY_NAMES = [
+  '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+  '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+  '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十',
+];
+const LUNAR_MONTH_NAMES = [
+  '', '正月', '二月', '三月', '四月', '五月', '六月',
+  '七月', '八月', '九月', '十月', '冬月', '臘月',
+];
+
+export function getExactLunarDate(dateStr) {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    });
+    const parts = fmt.formatToParts(new Date(`${dateStr}T12:00:00Z`));
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    const rawMonth = String(map.month || '1');
+    const isLeap = rawMonth.includes('bis') || rawMonth.toLowerCase().includes('l');
+    const monthNum = Math.max(1, Math.min(12, parseInt(rawMonth, 10) || 1));
+    const dayNum = Math.max(1, Math.min(30, parseInt(map.day, 10) || 1));
+    const relatedYear = parseInt(map.relatedYear || map.year || dateStr.slice(0, 4), 10);
+    // 紫微斗數閏月口訣：上半月（初一至十五）作本月，下半月（十六至三十）作下月
+    const ziweiMonth = isLeap && dayNum > 15 ? (monthNum % 12) + 1 : monthNum;
+    const text = `農曆${isLeap ? '閏' : ''}${LUNAR_MONTH_NAMES[monthNum]}${LUNAR_DAY_NAMES[dayNum] || `${dayNum}日`}`;
+    return { lunarYear: relatedYear, lunarMonth: monthNum, ziweiMonth, lunarDay: dayNum, isLeap, text };
+  } catch {
+    const [bY, bM, bD] = dateStr.split('-').map(Number);
+    const m = Math.max(1, Math.min(12, bM));
+    const d = Math.max(1, Math.min(30, bD));
+    return { lunarYear: bY, lunarMonth: m, ziweiMonth: m, lunarDay: d, isLeap: false, text: `農曆${LUNAR_MONTH_NAMES[m]}${LUNAR_DAY_NAMES[d]}` };
+  }
+}
+
 // 儒略日數 JDN（格里曆精確公式）
 export function getJDN(year, month, day) {
   const a = Math.floor((14 - month) / 12);
@@ -302,11 +340,10 @@ export function analyzePersonalDestiny({
   const favorableSecondary = isStrong ? outputEl : dayMaster;
   const unfavorable = isStrong ? resourceEl : officerEl;
 
-  // --- 紫微斗數十二宮安星排盤 ---
-  const [bY, bM, bD] = birthDate.split('-').map(Number);
-  // 近似農曆月日（以節氣與朔望週期精準推估供排盤）
-  const approxLunarMonth = ((bM - 1 + (bD < 15 ? 11 : 0)) % 12) + 1;
-  const approxLunarDay = ((pillars.jdn + 14) % 30) + 1;
+  // --- 紫微斗數十二宮安星排盤（採用精準中國天文農曆月日） ---
+  const exactLunar = getExactLunarDate(birthDate);
+  const approxLunarMonth = exactLunar.ziweiMonth;
+  const approxLunarDay = exactLunar.lunarDay;
 
   // 命宮地支：寅宮(2)起正月順數生月，逆數生時
   const mingBranchIdx = ((2 + (approxLunarMonth - 1) - birthHourBranch) % 12 + 12) % 12;
@@ -472,6 +509,7 @@ export function analyzePersonalDestiny({
     birthDate,
     birthHourBranch,
     gender,
+    exactLunar,
     pillars,
     dayMaster,
     isStrong,

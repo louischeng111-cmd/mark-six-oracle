@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tianjisuan-v6';
+const CACHE_NAME = 'tianjisuan-v7';
 const ASSETS = [
   './',
   './index.html',
