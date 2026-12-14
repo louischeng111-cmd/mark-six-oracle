@@ -1,0 +1,17 @@
+{
+  "name": "天機算・六合玄數 — 精算統計與風水紫微分析系統",
+  "short_name": "天機算・六合玄數",
+  "description": "結合精算統計、貝葉斯機率預測、九宮飛星風水與紫微斗數命理的香港六合彩分析與投注策略工具",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#D4AF37",
+  "lang": "zh-HK",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230B101B'/%3E%3Ccircle cx='96' cy='96' r='68' fill='none' stroke='%23D4AF37' stroke-width='6'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='72' fill='%23E5C158' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

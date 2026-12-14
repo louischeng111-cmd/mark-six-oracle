@@ -1,0 +1,13 @@
+{
+  "name": "tianjisuan-marksix-oracle",
+  "version": "2.0.0",
+  "description": "天機算・六合玄數 — 香港六合彩精算統計、風水九宮、紫微斗數、奇門遁甲與投資基金系統",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

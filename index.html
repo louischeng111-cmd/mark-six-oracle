@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>天機算・六合玄數｜精算統計 × 風水紫微 × 奇門遁甲</title>
+  <meta name="description" content="結合數學統計、精算期望值、九宮飛星風水、紫微斗數與奇門遁甲的香港六合彩多維分析與極簡投注策略平台。" />
+  <meta name="theme-color" content="#090D16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="天機算" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B101B'/%3E%3Ccircle cx='90' cy='90' r='66' fill='none' stroke='%23D4AF37' stroke-width='6'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-size='70' fill='%23E5C158' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/css/styles.css" />
+</head>
+<body>
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <!-- 頂部導覽與全局狀態列 -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">玄</div>
+        <div>
+          <h1 class="brand-title">天機算・六合玄數</h1>
+          <p class="brand-sub">精算統計 × 風水九宮 × 紫微斗數 × 奇門遁甲</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="sync-status-pill" class="control-pill sync-pill" title="香港賽馬會官方自動同步狀態">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-status-text">連線馬會同步中…</span>
+        </div>
+        <button id="btn-sync-now" class="btn btn-subtle" type="button" title="立即向香港賽馬會查詢最新攪珠結果">
+          ↻ 立即同步
+        </button>
+        <button id="btn-open-mobile-modal" class="btn btn-subtle desktop-only" type="button" title="顯示手機連線網址與安裝 App 步驟">
+          📱 手機開啟
+        </button>
+        <label class="control-pill" title="選擇目標攪珠日期">
+          <span class="pill-label">目標攪珠日</span>
+          <input type="date" id="global-draw-date" />
+        </label>
+        <button id="btn-open-data-modal" class="btn btn-gold-outline" type="button">
+          <span>＋ 管理 / 匯入開獎</span>
+          <span id="badge-draw-count" class="count-chip">1,000期</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 主功能分頁列（五項主目錄） -->
+    <nav class="tab-nav" aria-label="主要分析模組">
+      <div class="container tab-nav-inner" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="stats">
+          <span class="tab-num">壹</span>
+          <span>歷史精算統計</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="metaphysics">
+          <span class="tab-num">貳</span>
+          <span>風水・紫微・奇門</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="predictor">
+          <span class="tab-num">參</span>
+          <span>全維幾率預測</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="strategy">
+          <span class="tab-num">肆</span>
+          <span>精算策略與派彩</span>
+        </button>
+        <button class="tab-btn tab-ultimate" role="tab" aria-selected="false" data-tab="ultimate">
+          <span class="tab-num">伍</span>
+          <span>綜合極簡投注</span>
+        </button>
+        <button class="tab-btn tab-fund" role="tab" aria-selected="false" data-tab="fund">
+          <span class="tab-num">陸</span>
+          <span>投資基金</span>
+          <span id="badge-fund-pending" class="count-chip hidden">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- 模組一：歷史精算統計 -->
+    <section id="tab-stats" class="tab-panel active" role="tabpanel">
+      <div id="latest-draw-hero" class="hero-card"></div>
+
+      <div id="stats-kpi-grid" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1–49 號碼全息熱力矩陣</h2>
+            <p class="card-desc">點擊任意號碼球即可展開「統計 × 風水 × 紫微 × 奇門」深度剖析卡片</p>
+          </div>
+          <div class="segmented" id="heatmap-mode-switch">
+            <button type="button" class="seg-btn active" data-mode="count">出現次數</button>
+            <button type="button" class="seg-btn" data-mode="gap">遺漏期數</button>
+            <button type="button" class="seg-btn" data-mode="zscore">Z-Score</button>
+          </div>
+        </div>
+        <div id="ball-matrix-49" class="ball-matrix"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1–49 號歷史正選攪出頻率分佈</h2>
+            <p class="card-desc">金色虛線為理論均勻期望值 μ，陰影帶為 ±1 標準差常態區間</p>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot red">紅波(17)</span>
+            <span class="legend-dot blue">藍波(16)</span>
+            <span class="legend-dot green">綠波(16)</span>
+          </div>
+        </div>
+        <div id="freq-chart-wrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">和值分佈檢驗</h2>
+              <p class="card-desc">六號總和理論期望 μ = 150，標準差 σ ≈ 32.15</p>
+            </div>
+          </div>
+          <div id="sum-chart-wrap" class="chart-wrap"></div>
+          <div id="ratio-bars" class="ratio-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">熱門・冷門與高共現號碼對</h2>
+              <p class="card-desc">識別高動量號碼、長遺漏盲門與共現提升率 (Lift) 最高的雙星組合</p>
+            </div>
+          </div>
+          <div id="hot-cold-pairs-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">近期攪珠紀錄明細</h2>
+            <p class="card-desc" id="dataset-source-note"></p>
+          </div>
+          <div class="inline-actions">
+            <input type="search" id="draw-search-input" class="input-field compact" placeholder="搜尋期數、日期或號碼..." />
+            <button id="btn-export-csv" type="button" class="btn btn-subtle">匯出 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>期數</th>
+                <th>攪珠日期</th>
+                <th>正選攪出號碼</th>
+                <th>特別號</th>
+                <th>和值</th>
+                <th>單雙</th>
+                <th>大小</th>
+              </tr>
+            </thead>
+            <tbody id="draws-table-body"></tbody>
+          </table>
+        </div>
+        <div id="draws-table-footer" class="table-footer-bar"></div>
+      </div>
+    </section>
+
+    <!-- 模組二：風水・紫微・奇門遁甲 -->
+    <section id="tab-metaphysics" class="tab-panel" role="tabpanel">
+      <div class="card form-banner">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">命理與時空排盤參數設定</h2>
+            <p class="card-desc">輸入陽曆生辰，系統同步排定九宮飛星、八字四柱、紫微斗數十二宮及奇門遁甲時家轉盤</p>
+          </div>
+        </div>
+        <div class="destiny-form">
+          <label class="form-group">
+            <span>出生陽曆日期</span>
+            <input type="date" id="birth-date" class="input-field" value="1990-06-15" />
+          </label>
+          <label class="form-group">
+            <span>出生時辰</span>
+            <select id="birth-hour" class="input-field">
+              <option value="0">子時 (23:00–01:00)</option>
+              <option value="1">丑時 (01:00–03:00)</option>
+              <option value="2">寅時 (03:00–05:00)</option>
+              <option value="3">卯時 (05:00–07:00)</option>
+              <option value="4">辰時 (07:00–09:00)</option>
+              <option value="5">巳時 (09:00–11:00)</option>
+              <option value="6" selected>午時 (11:00–13:00)</option>
+              <option value="7">未時 (13:00–15:00)</option>
+              <option value="8">申時 (15:00–17:00)</option>
+              <option value="9">酉時 (17:00–19:00)</option>
+              <option value="10">戌時 (19:00–21:00)</option>
+              <option value="11">亥時 (21:00–23:00)</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span>性別（定陰陽順逆）</span>
+            <select id="birth-gender" class="input-field">
+              <option value="male">乾造（男）</option>
+              <option value="female">坤造（女）</option>
+            </select>
+          </label>
+          <div class="form-group form-action">
+            <button id="btn-recalc-destiny" type="button" class="btn btn-gold">重新排盤解碼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 奇門遁甲時家轉盤 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">奇門遁甲・攪珠時辰轉盤（八門 × 九星 × 八神 × 三奇六儀）</h2>
+            <p class="card-desc">依節氣三元起陰陽遁局，鎖定「生門求財宮」、「開門貴人宮」與三奇大吉格，轉化為 1–49 號奇門權重</p>
+          </div>
+          <span id="qimen-ju-badge" class="gold-tag"></span>
+        </div>
+        <div id="qimen-meta-strip" class="meta-chips-box" style="margin-top:0;margin-bottom:14px"></div>
+        <div id="qimen-grid" class="qimen-grid"></div>
+        <div id="qimen-summary" class="master-quote"></div>
+      </div>
+
+      <!-- 攪珠日風水與九宮飛星 -->
+      <div class="two-col asymmetric">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">攪珠日洛書九宮飛星盤</h2>
+              <p class="card-desc">結合流年飛星（上）與流日飛星（下），鎖定當期最旺財位與避忌方位</p>
+            </div>
+            <span id="draw-gz-badge" class="gold-tag"></span>
+          </div>
+          <div id="loshu-grid" class="loshu-grid"></div>
+          <div id="fengshui-summary" class="master-quote"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">天時四柱與五行能量場</h2>
+              <p class="card-desc" id="draw-time-mode-desc">香港攪珠固定於 21:30（亥時水旺）</p>
+            </div>
+          </div>
+          <div id="draw-pillars-row" class="pillars-row"></div>
+          <div id="draw-wuxing-radar" class="radar-center"></div>
+          <div id="draw-auspicious-list" class="meta-chips-box"></div>
+        </div>
+      </div>
+
+      <!-- 個人八字與紫微斗數十二宮 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">個人紫微斗數十二宮財運命盤</h2>
+            <p class="card-desc">金色邊框標示「命宮、財帛、福德、遷移」財運三方四正，含本命及攪珠日四化飛星</p>
+          </div>
+        </div>
+        <div class="ziwei-layout">
+          <div id="ziwei-board-wrap"></div>
+          <div class="ziwei-side">
+            <div id="personal-wuxing-radar" class="radar-center"></div>
+            <div id="personal-auspicious-card" class="meta-chips-box"></div>
+            <div id="personal-commentary" class="master-quote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組三：全維幾率預測 -->
+    <section id="tab-predictor" class="tab-panel" role="tabpanel">
+      <div class="actuary-notice">
+        <div class="notice-icon">⚖</div>
+        <div>
+          <strong>精算師嚴正聲明：</strong>
+          香港六合彩為獨立均勻隨機抽樣，每球真實物理出現機率恆為 <code>6/49 ≈ 12.24%</code>，每注頭獎機率恆為 <code>1 / 13,983,816</code>。以下模型將「貝葉斯統計訊號」與「風水九宮、紫微八字、奇門遁甲」六維權重合成為<strong>選號優先參考指數</strong>，絕非突破物理隨機律之必中公式。
+        </div>
+      </div>
+
+      <div class="two-col asymmetric">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">全維六因子權重控制台</h2>
+              <p class="card-desc">自由微調「數理統計」與「風水・紫微・奇門」比例，即時聯動全站預測及第五頁極簡投注</p>
+            </div>
+          </div>
+          <div class="preset-row" id="weight-presets">
+            <button type="button" class="btn btn-gold-outline active" data-preset="balanced">全維雙修均衡</button>
+            <button type="button" class="btn btn-subtle" data-preset="quant">精算純數派</button>
+            <button type="button" class="btn btn-subtle" data-preset="metaphysics">玄學三式優先</button>
+          </div>
+          <div class="sliders-stack">
+            <div class="slider-row">
+              <div class="slider-head"><span>貝葉斯平滑頻率（數理）</span><strong id="val-bayesian">20%</strong></div>
+              <input type="range" id="w-bayesian" min="0" max="60" value="20" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>遺漏回歸風險率（數理）</span><strong id="val-overdue">16%</strong></div>
+              <input type="range" id="w-overdue" min="0" max="60" value="16" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>歷史共現關聯度（數理）</span><strong id="val-cooccurrence">14%</strong></div>
+              <input type="range" id="w-cooccurrence" min="0" max="60" value="14" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>九宮飛星與天時五行（風水）</span><strong id="val-fengshui">17%</strong></div>
+              <input type="range" id="w-fengshui" min="0" max="60" value="17" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>個人八字與紫微星曜（命理）</span><strong id="val-ziwei">16%</strong></div>
+              <input type="range" id="w-ziwei" min="0" max="60" value="16" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>奇門遁甲八門九星（奇門）</span><strong id="val-qimen">17%</strong></div>
+              <input type="range" id="w-qimen" min="0" max="60" value="17" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="banker-preview">
+            <h3 class="sub-heading">全維共振核心主膽（數理 × 風水紫微 × 奇門交集最強）</h3>
+            <div id="banker-candidates-row" class="ball-row-lg"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Top 12 焦點心水號碼排行</h2>
+              <p class="card-desc">並列顯示「數理分」、「玄學三式分」、理論機率 (12.24%) 與模型加權參考指數</p>
+            </div>
+          </div>
+          <div id="top12-ranking-list" class="ranking-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">蒙地卡羅隨機模擬驗證（10,000 次加權攪珠）</h2>
+            <p class="card-desc">以當前六維權重執行一萬次無放回抽樣，檢視組合和值、單雙及三色覆蓋穩定性</p>
+          </div>
+          <button id="btn-run-mc" type="button" class="btn btn-gold">執行 10,000 次模擬</button>
+        </div>
+        <div id="mc-results-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 模組四：精算策略與七級派彩 -->
+    <section id="tab-strategy" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">進階組合策略與覆蓋矩陣</h2>
+            <p class="card-desc">依據香港賽馬會官方注項（每注 HK$10 / 半注 HK$5）比較覆蓋矩陣、複式、膽拖與分散單式</p>
+          </div>
+          <div class="inline-actions">
+            <div class="segmented" id="unit-cost-switch">
+              <button type="button" class="seg-btn active" data-unit="10">全注 HK$10</button>
+              <button type="button" class="seg-btn" data-unit="5">半注 HK$5</button>
+            </div>
+            <button id="btn-strat-add-fund" type="button" class="btn btn-gold">＋ 存入投資基金</button>
+            <button id="btn-copy-slip" type="button" class="btn btn-gold-outline">複製投注單</button>
+          </div>
+        </div>
+
+        <div class="strategy-tabs" id="strategy-mode-tabs">
+          <button type="button" class="strat-card active" data-strategy="wheel">
+            <div class="strat-badge">精算師首推</div>
+            <div class="strat-name">數學旋轉覆蓋矩陣</div>
+            <div class="strat-sub">Greedy Set Cover 壓縮成本 80%+，保證覆蓋 3 字獎</div>
+          </button>
+          <button type="button" class="strat-card" data-strategy="singles">
+            <div class="strat-badge">小額分散</div>
+            <div class="strat-name">單式精選分散</div>
+            <div class="strat-sub">低重疊、結構健康滿分之多組獨立單式</div>
+          </button>
+          <button type="button" class="strat-card" data-strategy="banker">
+            <div class="strat-badge">全維共振</div>
+            <div class="strat-name">核心膽拖佈局</div>
+            <div class="strat-sub">支援 1–5 膽配任意拖腳，靈活控管成本</div>
+          </button>
+          <button type="button" class="strat-card" data-strategy="multiple">
+            <div class="strat-badge">全面包圍</div>
+            <div class="strat-name">複式全包策略</div>
+            <div class="strat-sub">7–12 字完整複式，附精確命中獎級回報表</div>
+          </button>
+        </div>
+
+        <div id="strategy-params-bar" class="params-bar"></div>
+        <div id="strategy-output"></div>
+      </div>
+
+      <!-- 精算回報率與七級獎金分析 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">精算師期望值（EV）與馬會七級派彩模型</h2>
+            <p class="card-desc">輸入當期頭獎 / 金多寶估算彩池，精確計算期望回報率 (RTP)、中獎機率與損益平衡點</p>
+          </div>
+          <label class="control-pill">
+            <span class="pill-label">估算頭獎彩池 (百萬港元)</span>
+            <input type="number" id="jackpot-input" min="8" max="200" step="2" value="18" class="num-mini" />
+            <span class="pill-unit">M</span>
+          </label>
+        </div>
+        <div id="actuarial-summary-grid" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>獎級</th>
+                <th>中獎條件</th>
+                <th>組合數</th>
+                <th>精確機率</th>
+                <th>估算派彩 (單注)</th>
+                <th>單注期望值貢獻</th>
+              </tr>
+            </thead>
+            <tbody id="actuarial-tiers-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組五：伍・綜合極簡投注（一版總成，完全自訂玩法與字數） -->
+    <section id="tab-ultimate" class="tab-panel" role="tabpanel">
+      <div class="ultimate-banner">
+        <div>
+          <div class="hero-eyebrow">伍・全維總成終極決策台</div>
+          <h2 class="hero-title">綜合極簡投注（數理統計 × 風水九宮 × 紫微八字 × 奇門遁甲）</h2>
+          <p class="hero-meta">自動融合前面四大模組全部演算法與玄學排盤，零冗餘呈現最重心水方案；自由選擇單式、複式或 1–5 膽拖任意腳數。</p>
+        </div>
+        <div class="inline-actions">
+          <div class="segmented" id="ult-unit-switch">
+            <button type="button" class="seg-btn active" data-unit="10">全注 HK$10</button>
+            <button type="button" class="seg-btn" data-unit="5">半注 HK$5</button>
+          </div>
+          <button id="btn-ult-add-fund" type="button" class="btn btn-gold">＋ 存入投資基金</button>
+          <button id="btn-ult-copy" type="button" class="btn btn-gold-outline">複製精簡投注單</button>
+        </div>
+      </div>
+
+      <!-- 起盤時間基準列（當時即時起盤 vs 攪珠時間起盤） -->
+      <div class="card chart-time-bar">
+        <div class="chart-time-left">
+          <div class="ult-label" style="margin-bottom:4px">起盤時間基準（同步套用至奇門遁甲、九宮風水、紫微流日與全維預測）</div>
+          <div id="ult-time-readout" class="chart-time-readout"></div>
+        </div>
+        <div class="inline-actions">
+          <div class="segmented" id="ult-clock-mode-switch">
+            <button type="button" class="seg-btn active" data-clock="now">當時即時起盤（我的時間）</button>
+            <button type="button" class="seg-btn" data-clock="draw">攪珠時間（21:30 亥時）</button>
+          </div>
+          <button id="btn-refresh-now-time" type="button" class="btn btn-gold-outline">↻ 刷新此刻起盤</button>
+        </div>
+      </div>
+
+      <!-- 四大來源共識摘要列 -->
+      <div id="ult-consensus-strip" class="consensus-grid"></div>
+
+      <!-- 極簡自由參數控制台 -->
+      <div class="card ultimate-console">
+        <div class="ult-controls-top">
+          <div>
+            <div class="ult-label">第一步：選擇投注玩法</div>
+            <div class="segmented segmented-lg" id="ult-mode-switch">
+              <button type="button" class="seg-btn" data-mode="single">單式</button>
+              <button type="button" class="seg-btn" data-mode="multiple">複式</button>
+              <button type="button" class="seg-btn active" data-mode="banker">膽拖（1–5 膽）</button>
+            </div>
+          </div>
+
+          <div id="ult-dynamic-inputs" class="ult-dynamic-inputs"></div>
+
+          <div class="ult-custom-actions">
+            <button id="btn-toggle-ult-picker" type="button" class="btn btn-subtle">自選微調號碼</button>
+            <button id="btn-reset-ult-auto" type="button" class="btn btn-gold-outline hidden">還原全維自動推薦</button>
+          </div>
+        </div>
+
+        <!-- 快捷組合按鈕（僅膽拖 / 複式顯示） -->
+        <div id="ult-quick-presets" class="quick-preset-row"></div>
+
+        <!-- 可折疊 1–49 手動微調選號盤 -->
+        <div id="ult-custom-picker-wrap" class="custom-picker-box hidden"></div>
+
+        <!-- 極簡終極投注結果主卡 -->
+        <div id="ult-result-display"></div>
+      </div>
+    </section>
+
+    <!-- 模組六：陸・投資基金（每期組合入帳、精確七級對獎、輸贏賺蝕與回測） -->
+    <section id="tab-fund" class="tab-panel" role="tabpanel">
+      <div class="ultimate-banner">
+        <div>
+          <div class="hero-eyebrow">陸・六合投資基金帳本與績效追蹤</div>
+          <h2 class="hero-title">每期投資組合輸贏賺蝕管理</h2>
+          <p class="hero-meta">喺第四頁或第五頁生成新組合後按「＋ 存入投資基金」，開獎後輸入實際號碼（或套用歷史期數）即自動按馬會官方七級獎制精算派彩同累計盈虧。</p>
+        </div>
+        <div class="inline-actions">
+          <label class="control-pill" title="設定起始投資基金本金">
+            <span class="pill-label">初始本金 HK$</span>
+            <input type="number" id="fund-capital-input" min="0" step="500" value="10000" class="num-mini" style="width:82px" />
+          </label>
+          <button id="btn-fund-quick-deposit" type="button" class="btn btn-gold">＋ 存入第五頁當前組合</button>
+          <button id="btn-fund-export-csv" type="button" class="btn btn-subtle">匯出帳本 CSV</button>
+        </div>
+      </div>
+
+      <!-- 基金四大績效 KPI -->
+      <div id="fund-kpi-grid" class="kpi-grid"></div>
+
+      <!-- 資金淨值走勢曲線 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">基金淨值（NAV）走勢曲線</h2>
+            <p class="card-desc">追蹤初始本金與每期已結算輸贏賺蝕變化（金色虛線為本金損益平衡線）</p>
+          </div>
+          <button id="btn-fund-clear-all" type="button" class="btn btn-danger-outline">清空基金紀錄</button>
+        </div>
+        <div id="fund-equity-chart" class="chart-wrap"></div>
+      </div>
+
+      <!-- 開獎對獎與結算控制台 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">開獎結算控制台（計算每期輸贏賺蝕）</h2>
+            <p class="card-desc">輸入今期攪出號碼，即時對齊所有「待開獎」組合（支援單式、複式、1–5膽拖與旋轉矩陣）並精算派彩</p>
+          </div>
+          <div class="inline-actions">
+            <select id="fund-history-draw-select" class="input-field" style="width:auto;padding:7px 10px"></select>
+            <button id="btn-fund-use-history" type="button" class="btn btn-subtle">套用此歷史期號</button>
+            <button id="btn-fund-sim-draw" type="button" class="btn btn-gold-outline">🎲 隨機模擬開獎試算</button>
+          </div>
+        </div>
+        <form id="fund-settle-form" class="settle-form-grid">
+          <label class="form-group">
+            <span>正選 6 個攪出號碼（逗號或空格分隔）</span>
+            <input type="text" id="fund-settle-nums" class="input-field" placeholder="例：1 2 3 6 10 17" required />
+          </label>
+          <label class="form-group">
+            <span>特別號碼 (1–49)</span>
+            <input type="number" id="fund-settle-extra" class="input-field" min="1" max="49" placeholder="例：46" required />
+          </label>
+          <label class="form-group">
+            <span>當期頭獎估算派彩 (百萬港元)</span>
+            <input type="number" id="fund-settle-jackpot" class="input-field" min="8" max="200" step="1" value="8" />
+          </label>
+          <div class="form-group">
+            <span>操作</span>
+            <button type="submit" class="btn btn-gold" style="width:100%">結算全部待開獎組合</button>
+          </div>
+        </form>
+        <div id="fund-settle-feedback" class="form-feedback"></div>
+      </div>
+
+      <!-- 每期輸贏賺蝕帳本明細 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">投資組合每期輸贏賺蝕明細</h2>
+            <p class="card-desc" id="fund-ledger-subtitle">顯示已存入基金的所有投資組合、中獎獎級、派彩與淨盈虧</p>
+          </div>
+        </div>
+        <div id="fund-ledger-wrap"></div>
+      </div>
+
+      <!-- 1,000 期歷史策略長線回測實驗室 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">歷史策略回測實驗室（最高支援 1,000 期實盤模擬）</h2>
+            <p class="card-desc">將第五頁「綜合極簡投注」目前組合直接套入過去 N 期歷史數據，檢驗長線真實勝率、最大回撤與盈虧曲線</p>
+          </div>
+          <div class="inline-actions">
+            <select id="fund-backtest-window" class="input-field" style="width:auto;padding:7px 12px">
+              <option value="50">回測最近 50 期</option>
+              <option value="100" selected>回測最近 100 期</option>
+              <option value="300">回測最近 300 期</option>
+              <option value="500">回測最近 500 期</option>
+              <option value="1000">回測全部 1,000 期</option>
+            </select>
+            <button id="btn-run-backtest" type="button" class="btn btn-gold">執行歷史回測</button>
+          </div>
+        </div>
+        <div id="fund-backtest-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>天機算・六合玄數 — 數學統計、精算期望值與中華風水紫微奇門文化研究工具。</p>
+      <p class="footer-warn">切勿沉迷賭博，未滿十八歲人士不得投注。所有機率模型及玄學推算均僅供參考，不構成任何投資或投注保證。</p>
+    </div>
+  </footer>
+
+  <!-- 號碼球深度剖析彈窗 -->
+  <div id="ball-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ball-modal-title">
+    <div class="modal-box">
+      <button class="modal-close" id="close-ball-modal" aria-label="關閉">✕</button>
+      <div id="ball-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 數據管理與匯入彈窗 -->
+  <div id="data-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" id="close-data-modal" aria-label="關閉">✕</button>
+      <h2 id="data-modal-title" class="card-title">開獎數據庫管理（新增 / 批次匯入）</h2>
+      <p class="card-desc">新增或匯入後，所有歷史統計、卡方檢定、共現矩陣與六維預測模型將即時更新並儲存於本機瀏覽器。</p>
+
+      <div class="modal-section" style="margin-top:12px">
+        <h3 class="sub-heading">香港賽馬會 (HKJC) 官方自動更新設定</h3>
+        <div id="modal-sync-meta" class="card-desc" style="margin-bottom:10px">正在讀取同步狀態…</div>
+        <div class="inline-actions" style="margin-bottom:10px">
+          <label class="control-pill" style="cursor:pointer">
+            <input type="checkbox" id="chk-auto-sync" checked />
+            <span>攪珠後自動同步最新開獎（二/四/六 21:30 後高頻監察）</span>
+          </label>
+          <label class="control-pill" style="cursor:pointer">
+            <input type="checkbox" id="chk-auto-settle-fund" checked />
+            <span>同步新開獎後自動對獎結算「投資基金」</span>
+          </label>
+        </div>
+        <div class="modal-actions-row">
+          <button id="btn-modal-sync-latest" type="button" class="btn btn-gold">↻ 立即同步最新一期</button>
+          <button id="btn-modal-backfill-1000" type="button" class="btn btn-gold-outline">回補 1,000 期真實馬會歷史</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3 class="sub-heading">手動新增單期攪珠結果</h3>
+        <form id="add-draw-form" class="add-draw-grid">
+          <input type="text" id="new-draw-id" class="input-field" placeholder="期數 (例 26/128)" />
+          <input type="date" id="new-draw-date" class="input-field" required />
+          <input type="text" id="new-draw-nums" class="input-field" placeholder="6 個正選號，逗號或空格分隔 (例 4 11 19 28 36 45)" required />
+          <input type="number" id="new-draw-extra" class="input-field" min="1" max="49" placeholder="特別號 (1-49)" required />
+          <button type="submit" class="btn btn-gold">加入數據庫</button>
+        </form>
+        <div id="add-draw-feedback" class="form-feedback"></div>
+      </div>
+
+      <div class="modal-section">
+        <h3 class="sub-heading">批次匯入 CSV 或 JSON</h3>
+        <p class="card-desc">格式：<code>期數,日期,n1,n2,n3,n4,n5,n6,特別號</code>（每行一期，如 <code>26/127,2026-12-03,1,2,3,6,10,17,46</code>）</p>
+        <textarea id="import-textarea" class="input-field textarea" rows="5" placeholder="貼上 CSV 或 JSON 歷史開獎資料..."></textarea>
+        <div class="modal-actions-row">
+          <button id="btn-import-data" type="button" class="btn btn-gold">匯入並取代數據庫</button>
+          <button id="btn-reset-data" type="button" class="btn btn-danger-outline">重設回內置 1,000 期基準集</button>
+        </div>
+        <div id="import-feedback" class="form-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手機版固定底部 App 導覽列（<=768px 顯示） -->
+  <nav class="mobile-bottom-nav" aria-label="手機主導覽">
+    <button type="button" class="mob-nav-btn active" data-tab="stats">
+      <span class="mob-nav-num">壹</span>
+      <span>統計</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="metaphysics">
+      <span class="mob-nav-num">貳</span>
+      <span>玄學</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="predictor">
+      <span class="mob-nav-num">參</span>
+      <span>預測</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="strategy">
+      <span class="mob-nav-num">肆</span>
+      <span>策略</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="ultimate">
+      <span class="mob-nav-num">伍</span>
+      <span>投注</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="fund">
+      <span class="mob-nav-num">陸</span>
+      <span>基金</span>
+      <span id="mob-badge-fund-pending" class="mob-badge hidden">0</span>
+    </button>
+  </nav>
+
+  <!-- 手機連線與安裝 App 指南彈窗 -->
+  <div id="mobile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-modal-title">
+    <div class="modal-box">
+      <button class="modal-close" id="close-mobile-modal" aria-label="關閉">✕</button>
+      <h2 id="mobile-modal-title" class="card-title">📱 手機開啟與安裝成 App 指南</h2>
+      <p class="card-desc">只要手機同呢部電腦連住同一個 Wi-Fi，打開下方網址即可同步使用所有功能（含馬會自動更新）。</p>
+      <div id="mobile-modal-body" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>
