@@ -1,10 +1,35 @@
 {
-  "updatedAt": "2026-12-14T19:26:28.177Z",
-  "lastSyncAt": "2026-12-14T19:26:27.983Z",
-  "lastSuccessAt": "2026-12-14T19:26:28.177Z",
+  "updatedAt": "2026-12-16T06:58:02.601Z",
+  "lastSyncAt": "2026-12-16T06:58:01.582Z",
+  "lastSuccessAt": "2026-12-16T06:58:02.601Z",
   "autoSyncEnabled": true,
-  "totalDraws": 1000,
+  "totalDraws": 1001,
   "draws": [
+    {
+      "id": "26/132",
+      "hkjcId": "2026132N",
+      "date": "2026-12-15",
+      "numbers": [
+        5,
+        12,
+        23,
+        26,
+        45,
+        46
+      ],
+      "extra": 13,
+      "source": "hkjc",
+      "snowball": "",
+      "dividends": {
+        "1": 13000000,
+        "2": 472810,
+        "3": 53360,
+        "4": 9600,
+        "5": 640,
+        "6": 320,
+        "7": 40
+      }
+    },
     {
       "id": "26/131",
       "hkjcId": "2026131N",
