@@ -2533,8 +2533,16 @@ async function triggerServerSync(mode = 'latest') {
 }
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then((reg) => reg.update().catch(() => {}))
+    .catch(() => {});
 }
+
+// 強制同步 Android / 瀏覽器系統工具列主題色為深朱紅，避免殘留舊版泥黃快取
+document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+  m.setAttribute('content', '#B91C1C');
+});
 
 initEventListeners();
 renderAll();

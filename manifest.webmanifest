@@ -1,15 +1,16 @@
 {
+  "id": "/?theme=crimson",
   "name": "天機算・六合玄數 — 精算統計與風水紫微分析系統",
   "short_name": "天機算・六合玄數",
   "description": "結合精算統計、貝葉斯機率預測、九宮飛星風水、紫微斗數與奇門遁甲的香港六合彩分析與投資基金系統",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090B12",
-  "theme_color": "#E11D48",
+  "background_color": "#1A0910",
+  "theme_color": "#B91C1C",
   "lang": "zh-HK",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%2312090D'/%3E%3Ccircle cx='96' cy='96' r='68' fill='none' stroke='%23F43F5E' stroke-width='6'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='72' fill='%23FF6B81' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231A0910'/%3E%3Ccircle cx='96' cy='96' r='68' fill='none' stroke='%23E11D48' stroke-width='6'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='72' fill='%23FF6B81' font-family='serif'%3E玄%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml"
     }
