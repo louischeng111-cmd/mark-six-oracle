@@ -615,6 +615,133 @@ html, body {
   outline-offset: 2px;
 }
 
+/* 投資基金對獎：中獎號碼發光圈與狀態標註 */
+.ball.ball-hit-main {
+  outline: 3px solid #4ADE80;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #090A10, 0 0 14px rgba(74, 222, 128, 0.88), inset -3px -4px 8px rgba(0, 0, 0, 0.42), inset 3px 3px 7px rgba(255, 255, 255, 0.34);
+  z-index: 2;
+}
+
+.ball.ball-hit-main::after {
+  content: '✓';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22C55E;
+  color: #052E16;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  border: 1.5px solid #090A10;
+  text-shadow: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.ball.ball-hit-extra {
+  outline: 3px solid #E879F9;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #090A10, 0 0 14px rgba(232, 121, 249, 0.88), inset -3px -4px 8px rgba(0, 0, 0, 0.42), inset 3px 3px 7px rgba(255, 255, 255, 0.34);
+  z-index: 2;
+}
+
+.ball.ball-hit-extra::after {
+  content: '特';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #D946EF;
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  border: 1.5px solid #090A10;
+  text-shadow: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.ball.ball-hit-miss {
+  opacity: 0.34;
+  filter: saturate(0.38);
+}
+
+.fund-entry-numbers .ball-row,
+.fund-drawn-row {
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.hit-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.hit-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.73rem;
+}
+
+.hit-dot-main {
+  color: #4ADE80;
+  font-weight: 700;
+}
+
+.hit-dot-extra {
+  color: #E879F9;
+  font-weight: 700;
+}
+
+.ticket-hit-pill {
+  font-family: var(--font-num);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ticket-hit-pill.won {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86EFAC;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.fund-more-tickets {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.fund-more-tickets summary {
+  cursor: pointer;
+  color: var(--gold-bright);
+  font-weight: 600;
+  user-select: none;
+  margin-bottom: 6px;
+}
+
 .ball.clickable {
   cursor: pointer;
   transition: transform 0.15s ease;

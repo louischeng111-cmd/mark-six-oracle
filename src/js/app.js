@@ -146,9 +146,13 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-function ballHTML(n, { size = '', extra = false, clickable = true } = {}) {
+function ballHTML(n, { size = '', extra = false, clickable = true, hit = null } = {}) {
   const color = state.stats?.balls[n]?.color || 'red';
-  return `<span class="ball ${color} ${size} ${extra ? 'extra-ring' : ''} ${clickable ? 'clickable' : ''}" data-ball="${n}" title="點擊查看 ${n} 號詳細解析">${String(n).padStart(2, '0')}</span>`;
+  const hitCls =
+    hit === 'main' ? 'ball-hit-main' : hit === 'extra' ? 'ball-hit-extra' : hit === 'miss' ? 'ball-hit-miss' : '';
+  const ringCls = !hitCls && extra ? 'extra-ring' : '';
+  const hitLabel = hit === 'main' ? '（中正選 ✓）' : hit === 'extra' ? '（中特別號）' : hit === 'miss' ? '（未中）' : '';
+  return `<span class="ball ${color} ${size} ${ringCls} ${hitCls} ${clickable ? 'clickable' : ''}" data-ball="${n}" title="點擊查看 ${n} 號詳細解析${hitLabel}">${String(n).padStart(2, '0')}</span>`;
 }
 
 function showToast(msg) {
@@ -1618,27 +1622,90 @@ function renderFundTab() {
             ? '<span class="status-badge settled-win">已結算・獲利</span>'
             : '<span class="status-badge settled-loss">已結算・虧損</span>';
 
+        const drawnSet = s ? new Set(s.drawnNumbers) : null;
+        const getBallHitState = (n) => {
+          if (!s) return null;
+          if (drawnSet.has(n)) return 'main';
+          if (n === s.extraNumber) return 'extra';
+          return 'miss';
+        };
+
+        // 收集該組合涵蓋的全部號碼（供對獎開出號碼反向標註）
+        const entryBallSet = new Set();
+        if (e.mode === 'banker') {
+          (e.bankers || []).forEach((n) => entryBallSet.add(n));
+          (e.legs || []).forEach((n) => entryBallSet.add(n));
+        } else if (e.mode === 'multiple') {
+          (e.pool || []).forEach((n) => entryBallSet.add(n));
+        } else {
+          (e.tickets || []).forEach((t) => t.forEach((n) => entryBallSet.add(n)));
+        }
+
         let numsHtml = '';
         if (e.mode === 'banker') {
           numsHtml = `
-            <div class="ball-row"><span class="matrix-meta">膽 (${e.bankers.length})：</span>${e.bankers.map((n) => ballHTML(n, { size: 'sm', extra: true })).join('')}<span class="matrix-meta" style="margin-left:6px">拖 (${e.legs.length})：</span>${e.legs.map((n) => ballHTML(n, { size: 'sm' })).join('')}</div>
+            <div class="ball-row"><span class="matrix-meta">膽 (${e.bankers.length})：</span>${e.bankers.map((n) => ballHTML(n, { size: 'sm', extra: !s, hit: getBallHitState(n) })).join('')}</div>
+            <div class="ball-row"><span class="matrix-meta">拖 (${e.legs.length})：</span>${e.legs.map((n) => ballHTML(n, { size: 'sm', hit: getBallHitState(n) })).join('')}</div>
           `;
         } else if (e.mode === 'multiple') {
           numsHtml = `
-            <div class="ball-row"><span class="matrix-meta">複式 (${e.pool.length}字)：</span>${e.pool.map((n) => ballHTML(n, { size: 'sm' })).join('')}</div>
+            <div class="ball-row"><span class="matrix-meta">複式 (${e.pool.length}字)：</span>${e.pool.map((n) => ballHTML(n, { size: 'sm', hit: getBallHitState(n) })).join('')}</div>
           `;
         } else {
-          const preview = (e.tickets || []).slice(0, 4);
+          const allTickets = (e.tickets || []).map((nums, idx) => {
+            let mHits = 0;
+            let eHit = false;
+            if (s) {
+              for (const n of nums) {
+                if (drawnSet.has(n)) mHits++;
+                else if (n === s.extraNumber) eHit = true;
+              }
+            }
+            return { nums, idx, mHits, eHit, won: mHits >= 3 };
+          });
+          const renderTicketRow = (t) => {
+            const hitTag = s
+              ? `<span class="ticket-hit-pill ${t.won ? 'won' : ''}">${t.mHits > 0 || t.eHit ? `中${t.mHits}字${t.eHit ? '+特' : ''}` : '未中'}</span>`
+              : '';
+            return `<div class="ball-row"><span class="matrix-meta mono">#${t.idx + 1}</span>${t.nums.map((n) => ballHTML(n, { size: 'sm', hit: getBallHitState(n) })).join('')}${hitTag}</div>`;
+          };
+          // 若有中獎注項，優先展示所有中獎注及前 6 注；其餘可展開檢視
+          const sortedForDisplay = s
+            ? [...allTickets].sort((a, b) => Number(b.won) - Number(a.won) || b.mHits - a.mHits || a.idx - b.idx)
+            : allTickets;
+          const visibleCount = Math.max(6, sortedForDisplay.filter((t) => t.won).length);
+          const headRows = sortedForDisplay.slice(0, visibleCount);
+          const restRows = sortedForDisplay.slice(visibleCount);
           numsHtml =
-            preview
-              .map(
-                (nums, idx) =>
-                  `<div class="ball-row"><span class="matrix-meta mono">#${idx + 1}</span>${nums.map((n) => ballHTML(n, { size: 'sm' })).join('')}</div>`
-              )
-              .join('') +
-            (e.tickets && e.tickets.length > 4
-              ? `<div class="matrix-meta">…共 ${e.tickets.length} 注單式組合</div>`
+            headRows.map(renderTicketRow).join('') +
+            (restRows.length > 0
+              ? `<details class="fund-more-tickets"><summary>展開其餘 ${restRows.length} 注單式組合</summary><div class="fund-entry-numbers">${restRows.map(renderTicketRow).join('')}</div></details>`
               : '');
+        }
+
+        // 若已結算，加上清晰命中統計條＋圖例說明
+        let hitSummaryHtml = '';
+        if (s) {
+          const matchedMain = s.drawnNumbers.filter((n) => entryBallSet.has(n));
+          const matchedExtra = entryBallSet.has(s.extraNumber);
+          const summaryParts = [];
+          if (matchedMain.length > 0) {
+            summaryParts.push(`<strong style="color:#4ADE80">正選中 ${matchedMain.length} 個（${matchedMain.map((n) => String(n).padStart(2, '0')).join('、')}）</strong>`);
+          }
+          if (matchedExtra) {
+            summaryParts.push(`<strong style="color:#E879F9">特別號中（${String(s.extraNumber).padStart(2, '0')}）</strong>`);
+          }
+          const summaryText = summaryParts.length > 0 ? summaryParts.join(' ＋ ') : '<span>本期未命中任何開獎號碼</span>';
+          hitSummaryHtml = `
+            <div class="hit-summary-bar">
+              <div>命中統計：${summaryText}</div>
+              <div class="hit-legend">
+                <span class="hit-dot-main">🟢 綠圈✓＝中正選</span>
+                <span class="hit-dot-extra">🟣 紫圈特＝中特別號</span>
+                <span>灰暗＝未中</span>
+              </div>
+            </div>
+          `;
         }
 
         let settleHtml = '';
@@ -1649,13 +1716,14 @@ function renderFundTab() {
               ? s.breakdown.map((b) => `${b.name}×${b.count}（HK$${b.subtotal.toLocaleString()}）`).join('、')
               : '未中獎（0 注中獎）';
           settleHtml = `
+            ${hitSummaryHtml}
             <div class="fund-entry-foot">
               <div>
-                <div class="ball-row" style="margin-bottom:4px">
+                <div class="ball-row fund-drawn-row" style="margin-bottom:4px">
                   <span class="matrix-meta">對獎開出：</span>
-                  ${s.drawnNumbers.map((n) => ballHTML(n, { size: 'sm', clickable: false })).join('')}
+                  ${s.drawnNumbers.map((n) => ballHTML(n, { size: 'sm', clickable: false, hit: entryBallSet.has(n) ? 'main' : null })).join('')}
                   <span class="plus-sep">＋</span>
-                  ${ballHTML(s.extraNumber, { size: 'sm', extra: true, clickable: false })}
+                  ${ballHTML(s.extraNumber, { size: 'sm', extra: !entryBallSet.has(s.extraNumber), clickable: false, hit: entryBallSet.has(s.extraNumber) ? 'extra' : null })}
                 </div>
                 <div class="matrix-meta">獎級明細：<strong style="color:var(--text-primary)">${tiersText}</strong></div>
               </div>
